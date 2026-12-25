@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0B0C0E"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="#F59E0B" stroke-opacity="0.22" stroke-width="8"/>
+  <!-- Cinema subtitle frame bars -->
+  <rect x="92" y="138" width="328" height="32" rx="16" fill="#F3F4F6"/>
+  <rect x="92" y="212" width="164" height="32" rx="16" fill="#F3F4F6"/>
+  <!-- Amber bracket gloss accent -->
+  <rect x="276" y="212" width="144" height="32" rx="16" fill="#F59E0B"/>
+  <!-- Lower cinema caption line -->
+  <rect x="132" y="286" width="120" height="32" rx="16" fill="#9CA3AF"/>
+  <rect x="272" y="286" width="108" height="32" rx="16" fill="#F59E0B" fill-opacity="0.85"/>
+  <!-- Subtitle baseline accent -->
+  <rect x="196" y="366" width="120" height="12" rx="6" fill="#F59E0B"/>
+</svg>

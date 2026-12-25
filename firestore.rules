@@ -1,0 +1,285 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCefr(level) {
+      return level is string && level in ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+    }
+
+    function isValidBracketStyle(style) {
+      return style is string && style in ['round', 'square', 'curly'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid',
+          'displayName',
+          'email',
+          'cefrLevel',
+          'proficiencyScore',
+          'testsCompleted',
+          'translationColor',
+          'translationFontSize',
+          'baseFontSize',
+          'bracketStyle',
+          'backdropOpacity',
+          'autoActivate',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'cefrLevel',
+          'proficiencyScore',
+          'testsCompleted',
+          'translationColor',
+          'translationFontSize',
+          'baseFontSize',
+          'bracketStyle',
+          'backdropOpacity',
+          'autoActivate',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 100
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 200
+        && isValidCefr(data.cefrLevel)
+        && data.proficiencyScore is number
+        && data.proficiencyScore >= 0
+        && data.proficiencyScore <= 100
+        && data.testsCompleted is int
+        && data.testsCompleted >= 0
+        && data.testsCompleted <= 10000
+        && data.translationColor is string
+        && data.translationColor.size() == 7
+        && data.translationColor.matches('^#[0-9a-fA-F]{6}$')
+        && data.translationFontSize is int
+        && data.translationFontSize >= 12
+        && data.translationFontSize <= 28
+        && data.baseFontSize is int
+        && data.baseFontSize >= 14
+        && data.baseFontSize <= 36
+        && isValidBracketStyle(data.bracketStyle)
+        && data.backdropOpacity is int
+        && data.backdropOpacity >= 0
+        && data.backdropOpacity <= 95
+        && data.autoActivate is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTestResult(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'score',
+          'totalQuestions',
+          'accuracyPercent',
+          'assignedLevel',
+          'proficiencyScore',
+          'masteredCount',
+          'missedCount',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'score',
+          'totalQuestions',
+          'accuracyPercent',
+          'assignedLevel',
+          'proficiencyScore',
+          'masteredCount',
+          'missedCount',
+          'createdAt'
+        ])
+        && data.userId is string
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.score is int
+        && data.score >= 0
+        && data.score <= 30
+        && data.totalQuestions is int
+        && data.totalQuestions == 30
+        && data.accuracyPercent is int
+        && data.accuracyPercent >= 0
+        && data.accuracyPercent <= 100
+        && isValidCefr(data.assignedLevel)
+        && data.proficiencyScore is int
+        && data.proficiencyScore >= 0
+        && data.proficiencyScore <= 100
+        && data.masteredCount is int
+        && data.masteredCount >= 0
+        && data.masteredCount <= 30
+        && data.missedCount is int
+        && data.missedCount >= 0
+        && data.missedCount <= 30
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVocabEntry(data, userId) {
+      return data.keys().hasAll([
+          'userId',
+          'word',
+          'bangla',
+          'cefr',
+          'status',
+          'source',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId',
+          'word',
+          'bangla',
+          'cefr',
+          'status',
+          'source',
+          'updatedAt'
+        ])
+        && data.userId is string
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.userId.size() >= 1
+        && data.userId.size() <= 128
+        && data.userId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.word is string
+        && data.word.size() >= 1
+        && data.word.size() <= 64
+        && data.bangla is string
+        && data.bangla.size() >= 1
+        && data.bangla.size() <= 120
+        && isValidCefr(data.cefr)
+        && data.status is string
+        && data.status in ['known', 'learning']
+        && data.source is string
+        && data.source in ['test', 'subtitle', 'manual']
+        && data.updatedAt is timestamp;
+    }
+
+    // User profile & subtitle preferences (PII strictly owner-only)
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update subtitle display preferences
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'translationColor',
+            'translationFontSize',
+            'baseFontSize',
+            'bracketStyle',
+            'backdropOpacity',
+            'autoActivate',
+            'updatedAt'
+          ]) ||
+          // Action: Update calibrated CEFR level & test summary
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'cefrLevel',
+            'proficiencyScore',
+            'testsCompleted',
+            'updatedAt'
+          ]) ||
+          // Action: Update display name or manual CEFR override
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName',
+            'cefrLevel',
+            'updatedAt'
+          ])
+        );
+      allow delete: if false;
+
+      // Immutable 30-word test history
+      match /testResults/{resultId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(resultId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(resultId)
+          && isValidTestResult(incoming(), userId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(resultId);
+      }
+
+      // Learner vocabulary vault
+      match /vocab/{wordKey} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(wordKey);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(wordKey)
+          && isValidVocabEntry(incoming(), userId)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(wordKey)
+          && isValidVocabEntry(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().word == existing().word
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'status',
+            'bangla',
+            'cefr',
+            'source',
+            'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(wordKey);
+      }
+    }
+  }
+}

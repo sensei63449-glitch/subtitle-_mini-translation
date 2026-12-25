@@ -1,0 +1,8 @@
+{
+  "name": "SubGloss",
+  "description": "Smart English-to-Bangla selective subtitle translator, 30-word adaptive English level test, vocabulary progress tracker, and downloadable Chrome extension.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

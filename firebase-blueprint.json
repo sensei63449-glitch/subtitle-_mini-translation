@@ -1,0 +1,196 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated learner profile storing English proficiency level and subtitle display settings.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "cefrLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "C2"]
+        },
+        "proficiencyScore": {
+          "type": "number"
+        },
+        "testsCompleted": {
+          "type": "integer"
+        },
+        "translationColor": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 7,
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "translationFontSize": {
+          "type": "integer"
+        },
+        "baseFontSize": {
+          "type": "integer"
+        },
+        "bracketStyle": {
+          "type": "string",
+          "enum": ["round", "square", "curly"]
+        },
+        "backdropOpacity": {
+          "type": "integer"
+        },
+        "autoActivate": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "cefrLevel",
+        "proficiencyScore",
+        "testsCompleted",
+        "translationColor",
+        "translationFontSize",
+        "baseFontSize",
+        "bracketStyle",
+        "backdropOpacity",
+        "autoActivate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TestResult": {
+      "title": "30-Word Placement Test Result",
+      "description": "Immutable record of a completed 30-word adaptive English level test.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "score": {
+          "type": "integer"
+        },
+        "totalQuestions": {
+          "type": "integer"
+        },
+        "accuracyPercent": {
+          "type": "integer"
+        },
+        "assignedLevel": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "C2"]
+        },
+        "proficiencyScore": {
+          "type": "integer"
+        },
+        "masteredCount": {
+          "type": "integer"
+        },
+        "missedCount": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "score",
+        "totalQuestions",
+        "accuracyPercent",
+        "assignedLevel",
+        "proficiencyScore",
+        "masteredCount",
+        "missedCount",
+        "createdAt"
+      ]
+    },
+    "VocabEntry": {
+      "title": "Vocabulary Word Entry",
+      "description": "Tracked English word with Bangla meaning and learner mastery status.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "bangla": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "cefr": {
+          "type": "string",
+          "enum": ["A1", "A2", "B1", "B2", "C1", "C2"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["known", "learning"]
+        },
+        "source": {
+          "type": "string",
+          "enum": ["test", "subtitle", "manual"]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "word",
+        "bangla",
+        "cefr",
+        "status",
+        "source",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile, English level, and subtitle display settings."
+    },
+    "/users/{userId}/testResults/{resultId}": {
+      "schema": { "$ref": "#/entities/TestResult" },
+      "description": "Append-only 30-word adaptive placement test history for tracking progress over time."
+    },
+    "/users/{userId}/vocab/{wordKey}": {
+      "schema": { "$ref": "#/entities/VocabEntry" },
+      "description": "Learner vocabulary vault tracking known and actively translated words."
+    }
+  }
+}
